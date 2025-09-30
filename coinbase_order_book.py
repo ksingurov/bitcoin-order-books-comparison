@@ -40,6 +40,12 @@ def get_coinbase_order_book(
     return response.json()
 
 
+def get_ask_side_coinbase(order_book):
+    ask_side = order_book["pricebook"]["asks"]
+    ask_side = [[ask_item['price'], ask_item['size']] for ask_item in ask_side]
+    return ask_side
+
+
 if __name__ == "__main__":
     product_id = 'BTC-USD'
 
@@ -49,4 +55,11 @@ if __name__ == "__main__":
         jwt_token=jwt_token,
         product_id=product_id
     )
-    print(json.dumps(order_book, indent=2))
+    # print(json.dumps(order_book, indent=2))
+    with open(f"order-book-coinbase-{product_id}.json", 'w') as f:
+        json.dump(order_book, f, indent= 2)
+
+    ask_side = get_ask_side_coinbase(order_book)
+    with open(f"ask-side-coinbase-{product_id}.json", 'w') as f:
+        json.dump(ask_side, f, indent= 2)
+    

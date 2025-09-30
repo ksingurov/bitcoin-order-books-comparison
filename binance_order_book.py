@@ -15,10 +15,17 @@ def get_binance_order_book(
     response = requests.get(base_endpoint + api_endpoints, params)
     return response.json()
 
-# def get_asks_from_binance_order_book
+
+def get_ask_side_binance(order_book):
+    return order_book["asks"]
 
 
 if __name__ == "__main__":
     symbol = "BTCUSDT"
     order_book = get_binance_order_book(symbol)
-    print(json.dumps(order_book, indent=2))
+    ask_side = get_ask_side_binance(order_book)
+    # print(json.dumps(order_book, indent=2))
+    with open(f"order-book-binance-{symbol}.json", 'w') as f:
+        json.dump(order_book, f, indent= 2)
+    with open(f"ask-side-binance-{symbol}.json", 'w') as f:
+        json.dump(ask_side, f, indent= 2)
