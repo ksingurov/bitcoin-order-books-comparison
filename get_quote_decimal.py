@@ -1,12 +1,27 @@
-from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
+from collections.abc import Iterable, Sequence
+from typing import TypeAlias
 import json
-from collections.abc import Iterable
 
-def get_quote(asks: Iterable[tuple[str, str]], bid_size: Decimal) -> Decimal:
+
+PriceSizePair: TypeAlias = Sequence[str]
+"""Single ask level represented as (price, size) strings."""
+
+
+def get_quote(asks: Iterable[PriceSizePair], bid_size: Decimal) -> Decimal:
+    """Return the notional amount needed to buy ``bid_size`` units.
+
+    ``Decimal`` is used so cost calculations stay exact, since binary floating-point
+    would introduce rounding errors when summing currency values. The function walks
+    the ask ladder in order, fills each level up to the remaining demand, and stops 
+    once the request is satisfied, returning the total rounded to two decimal places.
+    """
     remaining = bid_size
     total = Decimal("0")
-    for price_str, size_str in asks:
+    for level in asks:
+        if len(level) != 2:
+            raise ValueError(f"expected price/size pair, got {level!r}")
+        price_str, size_str = level
         if remaining <= 0:
             break
         price = Decimal(price_str)
