@@ -1,0 +1,1 @@
+from quotes.quotes_engine import get_and_rank_quotes
