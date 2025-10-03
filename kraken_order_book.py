@@ -16,10 +16,25 @@ def get_kraken_order_book(
     return response.json()
 
 
-def get_ask_side_kraken(order_book, pair):
-    ask_side = order_book["result"][pair]["asks"]
-    ask_side = [ask_item[:2] for ask_item in ask_side]
-    return ask_side
+def get_ask_side_kraken(
+        pair: str,
+        count: int = 10,
+        base_endpoint: str = "https://api.kraken.com",
+        api_endpoints: str = "/0/public/Depth"
+        ) -> list[list[str]]:
+    """Fetch the Kraken order book and return the ask side only."""
+
+    def extract_ask_side(order_book: dict[str, Any], pair: str) -> list[list[str]]:
+        ask_side = order_book["result"][pair]["asks"]
+        return [ask_item[:2] for ask_item in ask_side]
+
+    order_book = get_kraken_order_book(
+        pair=pair,
+        count=count,
+        base_endpoint=base_endpoint,
+        api_endpoints=api_endpoints
+    )
+    return extract_ask_side(order_book, pair)
 
 
 if __name__ == "__main__":
@@ -28,8 +43,8 @@ if __name__ == "__main__":
     order_book = get_kraken_order_book(pair)
     # print(json.dumps(order_book, indent=2))
     with open(f"order-book-kraken-{pair}.json", 'w') as f:
-        json.dump(order_book, f, indent= 2)
+        json.dump(order_book, f, indent=2)
 
-    ask_side = get_ask_side_kraken(order_book, pair)
+    ask_side = get_ask_side_kraken(pair)
     with open(f"ask-side-kraken-{pair}.json", 'w') as f:
-        json.dump(ask_side, f, indent= 2)
+        json.dump(ask_side, f, indent=2)
